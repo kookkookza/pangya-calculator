@@ -1232,32 +1232,33 @@ function calc(el) {
             aimLabel = `◄ ${absDeg.toFixed(2)}° Left`;
         }
 
-        result.style.color = 'Green';
+        result.style.color = '';
         result.innerHTML = `
-	<div style="color:Green; font-size:36px; font-weight:bold;">
+	<div class="result-aim">
 		Aim: ${aimLabel}
 	</div>
-	<div style="font-size:18px; margin-bottom:6px;">
-		<span style="color:#555;">Side Offset: <b>${sideOffsetYards.toFixed(1)}y</b></span>
-		&nbsp;|&nbsp;
-		<span style="color:DarkRed;">Power: <b>${(f[index_f].power * 100).toFixed(2)}%</b></span>
+	<div class="result-meta">
+		<span>Side Offset: <b>${sideOffsetYards.toFixed(1)}y</b></span>
+		&nbsp;&middot;&nbsp;
+		<span class="meta-power">Power: <b>${(f[index_f].power * 100).toFixed(2)}%</b></span>
 	</div>
-	<div style="color:Red; font-size:20px;">
-		Prev Caliper = ${(Math.floor(f[index_f].power/(1/360))*(1/360)*f[index_f].power_range).toFixed(1)}y
+	<div class="result-caliper-box">
+		<div class="result-caliper-main">
+			Caliper: ${(f[index_f].power_range * f[index_f].power).toFixed(1)}y
+		</div>
+		<div class="result-caliper-sub">
+			Prev ${(Math.floor(f[index_f].power/(1/360))*(1/360)*f[index_f].power_range).toFixed(1)}y
+			&nbsp;&middot;&nbsp;
+			Next ${(Math.ceil(f[index_f].power/(1/360))*(1/360)*f[index_f].power_range).toFixed(1)}y
+		</div>
 	</div>
-	<div style="color:Blue; font-size:36px; font-weight:bold;">
-		Approx. Caliper: ${(f[index_f].power_range * f[index_f].power).toFixed(1)}y
-	</div>
-	<div style="color:Red; font-size:20px;">
-		Next Caliper = ${(Math.ceil(f[index_f].power/(1/360))*(1/360)*f[index_f].power_range).toFixed(1)}y
-	</div>
-	<div style="color:#888; font-size:13px; margin-top:4px;">
+	<div class="result-pb-ref">
 		Ref PB (1x): ${pbValue.toFixed(3)} PB
 	</div>`;
 
     }else {
-        result.style.color = 'DarkRed';
-        result.innerHTML = 'Unable to calculate shot: out of range or power too low.';
+        result.style.color = '';
+        result.innerHTML = '<div class="result-error">Unable to calculate shot: out of range or power too low.</div>';
     }
 }
 
