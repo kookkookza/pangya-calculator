@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pangya Smart Calculator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { background-color: #d6f1fc; font-family: Arial, sans-serif; }
+        .calc-wrapper { max-width: 1000px; margin: 20px auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .card { border: none; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 15px; }
+        .card-header { background: #0080ff; color: white; font-weight: bold; border-radius: 8px 8px 0 0 !important; }
+        .label { font-weight: bold; font-size: 13px; color: #333; margin-bottom: 2px; display: block; }
+        .form-control, .form-select { border: 1px solid #0080ff; height: 38px; }
+        #result { font-size: 1.1rem; line-height: 1.6; }
+        .btn-calc { font-weight: bold; font-size: 1.1rem; height: 50px; }
+    </style>
+</head>
+<body>
+
+<div class="calc-wrapper">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-primary mt-2">Smart Calculator</h2>
+        <small class="text-muted">Developed for Pangya Xlab by KOOKZA</small>
+    </div>
+
+    <div class="row">
+        <!-- Left Column -->
+        <div class="col-lg-4">
+            <!-- Player Settings -->
+            <div class="card">
+                <div class="card-header p-2 d-flex justify-content-between">Settings <button class="btn btn-sm btn-light py-0" onclick="tgl('area-conf', this)">Hide</button></div>
+                <div class="card-body p-3" id="area-conf">
+                    <input id="dis" type="hidden" value="1">
+                    <div class="row g-2 mb-2">
+                        <div class="col-6"><label class="label">Power:</label><input id="power" class="form-control" value="36"></div>
+                        <div class="col-6"><label class="label">Ring (y):</label><input id="auxpart_pwr" class="form-control" value="4"></div>
+                        <div class="col-6"><label class="label">Lolo Card:</label><input id="card_ps_pwr" class="form-control" value="6"></div>
+                        <div class="col-6"><label class="label text-danger">Your Drive:</label><input id="current_drive" class="form-control text-danger fw-bold" readonly></div>
+                    </div>
+                    <input id="card_pwr" type="hidden" value="0">
+                    <input id="mascot_pwr" type="hidden" value="0">
+                    <button class="btn btn-primary btn-sm w-100 fw-bold" onclick="checkdrive(this)">CALCULATE DRIVE</button>
+                </div>
+            </div>
+
+            <!-- Slope Break (Mycella) -->
+            <div class="card">
+                <div class="card-header bg-info d-flex justify-content-between">Slope Break (Mycella) <button class="btn btn-sm btn-light py-0" onclick="tgl('area-q', this)">Hide</button></div>
+                <div class="card-body p-3" id="area-q">
+                    <label class="label">Multiplier:</label>
+                    <input id="x-slope" class="form-control mb-2" value="3.755">
+                    <div class="row g-2 mb-2">
+                        <div class="col-6"><label class="label">Pixel:</label><input id="px" class="form-control"></div>
+                        <div class="col-6"><label class="label">Angle:</label><input id="align-degree" class="form-control"></div>
+                    </div>
+                    <label class="label">Side (+/-):</label>
+                    <select id="slope-side" class="form-select mb-3">
+                        <option value="+1">+</option><option value="-1">-</option>
+                    </select>
+                    <button type="button" id="btn-mycella" class="btn btn-info w-100 text-white fw-bold btn-sm">CALCULATE SLOPE</button>
+                    <small id="mycella-msg" class="d-block mt-2 text-muted"></small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-8">
+            <div class="card border-success">
+                <div class="card-header bg-success">Shot Calculator</div>
+                <div class="card-body p-3">
+                    <div class="row g-2 mb-3">
+                        <div class="col-4"><label class="label">Club:</label>
+                            <select id="club" class="form-select">
+                                <option value="0">1W</option><option value="1">2W</option><option value="2">3W</option><option value="3">2I</option><option value="11">PW</option>
+                            </select>
+                        </div>
+                        <div class="col-4"><label class="label">Shot Type:</label>
+                            <select id="shot" class="form-select fw-bold text-primary">
+                                <option value="0">Dunk</option><option value="1">Tomahawk</option><option value="2">Spike</option><option value="3">Cobra</option>
+                            </select>
+                        </div>
+                        <div class="col-4"><label class="label">Power Shot:</label>
+                            <select id="power_shot" class="form-select">
+                                <option value="0">Normal</option><option value="1">1 PS</option><option value="2">2 PS</option><option value="3">+15y</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-4 col-md-3"><label class="label">Distance:</label><input id="distance" class="form-control"></div>
+                        <div class="col-4 col-md-3"><label class="label">Elevation:</label><input id="height" class="form-control"></div>
+                        <div class="col-4 col-md-3"><label class="label">Wind:</label><input id="wind" class="form-control"></div>
+                        <div class="col-4 col-md-3"><label class="label">Wind Angle:</label><input id="degree" class="form-control"></div>
+                        <div class="col-4 col-md-3"><label class="label">Slope:</label><input id="slope_break" class="form-control"></div>
+                        <div class="col-4 col-md-3"><label class="label">Terrain %:</label><input id="ground" class="form-control" value="100"></div>
+                        <div class="col-4 col-md-3"><label class="label">Spin:</label><input id="spin" class="form-control"></div>
+                        <div class="col-4 col-md-3"><label class="label">Curve:</label><input id="curve" class="form-control"></div>
+                    </div>
+                    <input id="aim" type="hidden" value="1">
+                    <div class="row g-2 mt-4">
+                        <div class="col-8"><button class="btn btn-success btn-calc w-100 shadow-sm" onclick="calc(this)">CALCULATE SHOT</button></div>
+                        <div class="col-4"><button class="btn btn-danger btn-calc w-100" onclick="limp()">CLEAR</button></div>
+                    </div>
+                    <div class="mt-4 p-3 border rounded text-center bg-light shadow-sm" style="min-height: 80px;">
+                        <div id="result"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wind Angle Converter -->
+            <div class="card mt-3 p-3 text-center">
+                <div class="row align-items-center">
+                    <div class="col-md-5 small fw-bold">Wind Angle Converter (0-90°)</div>
+                    <div class="col-md-2"><input id="degree90" class="form-control text-center"></div>
+                    <div class="col-md-5 mt-2 mt-md-0">
+                        <div class="btn-group w-100">
+                            <button class="btn btn-outline-primary" title="Tailwind Left (0°-90°)" onclick="anglecalc1(this)">◤</button>
+                            <button class="btn btn-outline-primary" title="Tailwind Right (270°-360°)" onclick="anglecalc4(this)">◥</button>
+                            <button class="btn btn-outline-primary" title="Headwind Left (90°-180°)" onclick="anglecalc2(this)">◣</button>
+                            <button class="btn btn-outline-primary" title="Headwind Right (180°-270°)" onclick="anglecalc3(this)">◢</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="./smart_calculator.js"></script>
+
+<script>
+    function parseCalcNum(value) {
+        if (value == null)
+            return NaN;
+        var s = String(value).trim().replace(',', '.');
+        if (s === '' || isNaN(s))
+            return NaN;
+        return Number(s);
+    }
+
+    function calcMycella() {
+        var alignEl = document.getElementById('align-degree');
+        var pxEl = document.getElementById('px');
+        var sideEl = document.getElementById('slope-side');
+        var xSlopeEl = document.getElementById('x-slope');
+        var slopeEl = document.getElementById('slope_break');
+        var msgEl = document.getElementById('mycella-msg');
+
+        if (!alignEl || !pxEl || !sideEl || !xSlopeEl || !slopeEl) {
+            if (msgEl)
+                msgEl.textContent = 'Internal error: calculator fields not found.';
+            return;
+        }
+
+        var align_degree = parseCalcNum(alignEl.value);
+        var px = parseCalcNum(pxEl.value);
+        var slope_side = parseCalcNum(sideEl.value);
+        var x_slope = parseCalcNum(xSlopeEl.value);
+
+        if (isNaN(align_degree) || isNaN(px)) {
+            if (msgEl)
+                msgEl.textContent = 'Please enter valid numbers for Pixel and Angle.';
+            return;
+        }
+
+        if (isNaN(slope_side))
+            slope_side = 1;
+        if (isNaN(x_slope))
+            x_slope = 3.755;
+
+        var slope_real = Math.abs(Math.cos(Math.abs(Math.PI / 180 * align_degree)) * (px / 30.7));
+        var result = (slope_real * x_slope * slope_side).toFixed(3);
+
+        slopeEl.value = result;
+        slopeEl.focus();
+        if (msgEl)
+            msgEl.textContent = 'Slope updated: ' + result;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var btn = document.getElementById('btn-mycella');
+        if (btn)
+            btn.addEventListener('click', calcMycella);
+    });
+
+    function tgl(id, btn) {
+        var x = document.getElementById(id);
+        var isHidden = x.style.display === "none";
+        x.style.display = isHidden ? "block" : "none";
+        if (btn)
+            btn.textContent = isHidden ? "Hide" : "Show";
+    }
+    function limp() {
+        ['distance','height','wind','degree','slope_break','spin','curve','px','align-degree','degree90'].forEach(i => {
+            if(document.getElementById(i)) document.getElementById(i).value = '';
+        });
+        document.getElementById('ground').value = '100';
+        document.getElementById('result').innerHTML = '';
+    }
+</script>
+</body>
+</html>
