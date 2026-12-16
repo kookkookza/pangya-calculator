@@ -1133,6 +1133,12 @@ function calc(el) {
     let result = document.getElementById('result');
     let result2 = document.getElementById('result');
 
+    if (distance <= 0.0) {
+        result.style.color = '';
+        result.innerHTML = '<div class="result-error">Please enter a valid Distance (&gt; 0).</div>';
+        return;
+    }
+
     // Make options
     const input_values = {
         power_player: {
@@ -1222,6 +1228,10 @@ function calc(el) {
         const absDeg = Math.abs(aimDeg);
         const sideOffsetYards = Math.abs(f[index_f].desvio * 1.5);
         const pbValue = ((desvioByDegree(f[index_f].desvio, distance) / 0.21656) * dis) / aim;
+        const powerPercent = f[index_f].power * 100;
+        const isOverRange = powerPercent > 100.0;
+        const slopeRaw = String(document.getElementById('slope_break').value || '').trim();
+        const hasSlope = slopeRaw !== '' && slopeRaw !== '0' && slopeRaw !== '0.0' && slopeRaw !== '0.00';
 
         let aimLabel;
         if (absDeg < 0.005) {
@@ -1232,18 +1242,26 @@ function calc(el) {
             aimLabel = `◄ ${absDeg.toFixed(2)}° Left`;
         }
 
+        const overBadgeHtml = isOverRange
+            ? '<div class="result-over-badge">OVER 100% — OUT OF CLUB RANGE</div><br>'
+            : '';
+        const overClass = isOverRange ? ' is-over-range' : '';
+        const slopeBadgeHtml = hasSlope
+            ? `<span class="result-slope-badge">Slope: ${slopeRaw.replace(/[<>&"']/g, '')}</span>`
+            : '';
+
         result.style.color = '';
         result.innerHTML = `
-	<div class="result-aim">
+	${overBadgeHtml}<div class="result-aim">
 		Aim: ${aimLabel}
 	</div>
 	<div class="result-meta">
 		<span>Side Offset: <b>${sideOffsetYards.toFixed(1)}y</b></span>
 		&nbsp;&middot;&nbsp;
-		<span class="meta-power">Power: <b>${(f[index_f].power * 100).toFixed(2)}%</b></span>
+		<span class="meta-power">Power: <b class="${overClass}">${powerPercent.toFixed(2)}%</b></span>
 	</div>
 	<div class="result-caliper-box">
-		<div class="result-caliper-main">
+		<div class="result-caliper-main${overClass}">
 			Caliper: ${(f[index_f].power_range * f[index_f].power).toFixed(1)}y
 		</div>
 		<div class="result-caliper-sub">
@@ -1253,7 +1271,7 @@ function calc(el) {
 		</div>
 	</div>
 	<div class="result-pb-ref">
-		Ref PB (1x): ${pbValue.toFixed(3)} PB
+		Ref PB (1x): ${pbValue.toFixed(3)} PB${slopeBadgeHtml}
 	</div>`;
 
     }else {
@@ -1310,12 +1328,20 @@ function checkdrive(el) {
 
     const power_value = checkValidInput(document.querySelector('#power').value);
     const ring_value = checkValidInput(document.querySelector('#auxpart_pwr').value);
+    const card_value = checkValidInput(document.querySelector('#card_pwr') ? document.querySelector('#card_pwr').value : '0');
+    const mascot_value = checkValidInput(document.querySelector('#mascot_pwr') ? document.querySelector('#mascot_pwr').value : '0');
     const lolo_value = checkValidInput(document.querySelector('#card_ps_pwr').value);
 
-    const drivecal = 200 + power_value * 2 + ring_value;
+    const drivecal = 200 + power_value * 2 + ring_value + card_value + mascot_value;
 
     document.getElementById('current_drive').value = `${drivecal}+${lolo_value}`;
 
+}
+
+function highlightWindQuadBtn(btn) {
+    if (!btn || typeof document === 'undefined') return;
+    document.querySelectorAll('.btn-quadrant').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
 }
 
 function anglecalc1(value) {
@@ -1325,6 +1351,7 @@ function anglecalc1(value) {
     const angle360 = angle90;
 
     document.getElementById('degree').value = angle360.toFixed(2);
+    highlightWindQuadBtn(value);
 
 }
 
@@ -1335,6 +1362,7 @@ function anglecalc2(value) {
     const angle360 = 180 - angle90;
 
     document.getElementById('degree').value = angle360.toFixed(2);
+    highlightWindQuadBtn(value);
 
 }
 
@@ -1345,6 +1373,7 @@ function anglecalc3(value) {
     const angle360 = 180 + angle90;
 
     document.getElementById('degree').value = angle360.toFixed(2);
+    highlightWindQuadBtn(value);
 
 }
 
@@ -1355,6 +1384,7 @@ function anglecalc4(value) {
     const angle360 = 360 - angle90;
 
     document.getElementById('degree').value = angle360.toFixed(2);
+    highlightWindQuadBtn(value);
 
 }
 
